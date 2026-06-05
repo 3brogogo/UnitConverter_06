@@ -112,5 +112,5 @@ Mom Test·README **추가 요구사항** 중, **진짜 problem과 무관하거�
 ## 참고 링크
 
 - Mom Test: [`Report/STEP1_MomTest_Report.md`](./STEP1_MomTest_Report.md)
-- Transcript: [`Report/STEP1_MomTest_Transcript.md`](./STEP1_MomTest_Transcript.md)
+- Transcript: [`Prompting/STEP1_MomTest_Transcript.md`](../Prompting/STEP1_MomTest_Transcript.md)
 - 요구사항: [`README.md`](../README.md)
