@@ -2,3 +2,4 @@
 
 ROW_MAJOR_AXES: tuple[str, ...] = ("meter", "feet", "yard")
 ROW_MAJOR_ROW: int = 0
+DECIMAL_PLACES: int = 1
