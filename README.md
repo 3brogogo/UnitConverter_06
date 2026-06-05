@@ -14,9 +14,13 @@
 | 항목 | 상태 |
 |------|------|
 | **Phase 1** | ECB Harness + meter/feet/yard 변환 + 입력 검증 + CLI ✅ |
-| **Dual-Track TDD** | Red → Green 진행 중 (entity Logic Track) |
+| **Dual-Track TDD** | Red → Green → **Refactor** 진행 중 |
 | **D-LOC-01** | RED 스켈레톤 + **D-LOC-01-02 GREEN** ✅ (row-major 결과 맵) |
-| **pytest** | **18 passed** (Phase 1: 17 + D-LOC-01: 1) |
+| **D-SOL-01** | **GREEN** ✅ + Golden Master matched (`solve_step_a`, FR-OUT-01) |
+| **REFACTOR** | Smell Scan 완료 (Report 06) — `/refactor-safe` 대기 |
+| **GUI (선택)** | PyQt6 `--gui` / `-g` 진입점 (`src/boundary/gui.py`) |
+| **pytest** | **19 passed** (Phase 1: 17 + D-LOC-01: 1 + D-SOL-01: 1) |
+| **현재 브랜치** | `refactoring` |
 | **GitHub PR** | [`green` → `red` #4](https://github.com/3brogogo/UnitConverter_06/pull/4) |
 
 **Phase 1 범위 완료 · Phase 2 진행 중:** 설정 외부화(JSON/YAML), 동적 단위 등록(cubit), JSON/CSV 출력은 **미구현** (아래 추가 요구사항 참고).
@@ -38,8 +42,14 @@ source venv/bin/activate
 # 개발 의존성 설치 (editable)
 python -m pip install -e ".[dev]"
 
+# GUI 의존성 (선택)
+python -m pip install -e ".[gui]"
+
 # CLI 실행
 python UnitConverter.py
+
+# GUI 실행 (PyQt6 필요)
+python UnitConverter.py --gui
 
 # 테스트 실행
 python -m pytest
@@ -54,6 +64,7 @@ meter:2.5
 ```
 **출력 예시**
 ```
+2.5 meter = 2.5 meter
 2.5 meter = 8.2 feet
 2.5 meter = 2.7 yard
 ```
@@ -70,17 +81,21 @@ UnitConverter_06/
 │   │   ├── length_unit.py    # LengthUnit Protocol, RatioLengthUnit
 │   │   ├── unit_registry.py  # 단위 등록·조회, METER_TO_* SSOT
 │   │   ├── converter.py      # meter 기준 전 단위 변환
-│   │   ├── constants.py      # ROW_MAJOR_AXES (D-LOC-01)
-│   │   └── blank_coords.py   # find_blank_coords() — 결과 맵 완전성
+│   │   ├── constants.py      # ROW_MAJOR_AXES, DECIMAL_PLACES (SSOT)
+│   │   ├── blank_coords.py   # find_blank_coords() — 결과 맵 완전성
+│   │   └── sol.py            # solve_step_a() — FR-OUT-01 Step A (D-SOL-01)
 │   ├── control/              # 유스케이스·입력 검증
 │   │   ├── input_parser.py
 │   │   └── convert_length.py
-│   └── boundary/             # CLI·출력·설정 (config_loader 스텁)
+│   └── boundary/             # CLI·GUI·출력·설정
 │       ├── cli.py
+│       ├── gui.py            # PyQt6 GUI (선택)
 │       ├── output_formatter.py
 │       └── config_loader.py
 ├── tests/
-│   ├── entity/               # Track B — 변환·OCP·D-LOC-01
+│   ├── _approval.py          # Golden Master 헬퍼
+│   ├── golden/               # approved 기준 파일
+│   ├── entity/               # Track B — 변환·OCP·D-LOC-01·D-SOL-01
 │   ├── control/              # 입력 파싱·검증
 │   └── boundary/             # Track A — CLI 통합
 ├── docs/PRD.md
@@ -135,6 +150,7 @@ UnitConverter_06/
 |------|------|------|
 | Track B (entity) | `tests/entity/test_converter.py` | meter/feet/yard 변환, OCP 확장 |
 | Track B (entity) | `tests/entity/test_d_loc_01.py` | D-LOC-01 row-major·blank 없음 |
+| Track B (entity) | `tests/entity/test_d_sol_01.py` | D-SOL-01 Step A 솔루션 텍스트·Golden |
 | Control | `tests/control/test_input_parser.py` | 파싱·음수·형식 검증 |
 | Track A (boundary) | `tests/boundary/test_cli.py` | CLI 통합·오류 메시지 |
 
@@ -144,6 +160,9 @@ python -m pytest
 
 # D-LOC-01만
 python -m pytest tests/entity/test_d_loc_01.py -v
+
+# D-SOL-01 + Golden
+python -m pytest tests/entity/test_d_sol_01.py -v
 ```
 
 ---
@@ -155,7 +174,8 @@ python -m pytest tests/entity/test_d_loc_01.py -v
 | `main` | Mom Test·PRD 문서 |
 | `spec` / `staging` | Phase 1 ECB 구현 |
 | `red` | RED 테스트 스켈레톤 |
-| `green` | GREEN 최소 구현 (현재 D-LOC-01-02) |
+| `green` | GREEN 최소 구현 (D-LOC-01-02, D-SOL-01 + Golden) |
+| `refactoring` | REFACTOR Smell Scan · GUI · `/refactor-safe` 대기 |
 
 ---
 
@@ -167,6 +187,8 @@ python -m pytest tests/entity/test_d_loc_01.py -v
 | [`Report/02.UnitConverter_Implementation_Progress_Report.md`](Report/02.UnitConverter_Implementation_Progress_Report.md) | Phase 1 구현 보고 |
 | [`Report/03.UnitConverter_RED_D_LOC_01_Report.md`](Report/03.UnitConverter_RED_D_LOC_01_Report.md) | D-LOC-01 RED |
 | [`Report/04.UnitConverter_GREEN_D_LOC_01_Report.md`](Report/04.UnitConverter_GREEN_D_LOC_01_Report.md) | D-LOC-01 GREEN |
+| [`Report/05.UnitConverter_GREEN_D_SOL_01_Report.md`](Report/05.UnitConverter_GREEN_D_SOL_01_Report.md) | D-SOL-01 GREEN + Golden Master |
+| [`Report/06.UnitConverter_REFACTOR_Smell_Report.md`](Report/06.UnitConverter_REFACTOR_Smell_Report.md) | REFACTOR Smell Scan |
 | [`Prompting/`](Prompting/) | Cursor Agent Transcript |
 
 ---
