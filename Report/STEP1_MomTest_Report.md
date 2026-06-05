@@ -133,7 +133,7 @@ README에 이미 명시된 비즈니스 로직:
 | 파일 | 설명 |
 |------|------|
 | `Report/STEP1_MomTest_Report.md` | 본 보고서 |
-| `Report/STEP1_MomTest_Transcript.md` | 인터뷰 전체 대화 transcript |
+| `Prompting/STEP1_MomTest_Transcript.md` | 인터뷰 전체 대화 transcript |
 
 ---
 
