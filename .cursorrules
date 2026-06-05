@@ -1,0 +1,72 @@
+# UnitConverter_06 — Cursor Rules
+
+## Project
+Python CLI: `단위:값` 입력 → meter/feet/yard 변환 출력.
+Goal (Mom Test): 비율 재검색 없이 README 비율을 코드·TC에 고정, 테스트로 검증.
+
+## Source of Truth (priority)
+1. docs/PRD.md
+2. README.md
+3. Report/01.UnitConverter_ProblemDefinition_Report.md
+4. Report/STEP3_Session_Workbook.md
+
+## Phase 1 Scope — DO
+- meter / feet / yard 변환 (README 비율)
+- 입력 검증: `:` 없음, 비숫자, 음수, 미지 단위
+- OCP/SRP, ECB architecture, Dual-Track TDD
+- Entry: UnitConverter.py → boundary.cli (thin wrapper)
+
+## Phase 1 Scope — DO NOT
+- Dynamic unit registration (e.g. cubit) in production code
+- JSON/YAML config loading (keep config_loader stub only)
+- JSON / CSV / table output formats
+- Web UI, API server
+- Units beyond meter/feet/yard
+
+## Architecture (ECB)
+- entity/: LengthUnit (Protocol), UnitRegistry (OCP core), Converter (SRP: convert only)
+- control/: InputParser (parse/validate), ConvertLengthService (orchestrate)
+- boundary/: cli, OutputFormatter, config_loader
+
+### Dependency rule
+- entity MUST NOT import control or boundary
+- control MAY import entity
+- boundary MAY import entity and control
+- No conversion/parsing/formatting logic in UnitConverter.py or cli beyond wiring
+
+## OCP
+New unit = implement LengthUnit + registry.register(). Do NOT modify Converter.
+
+## SRP
+Parsing ≠ Registry ≠ Conversion ≠ Formatting ≠ Config load — separate modules.
+
+## Business constants (single source)
+METER_TO_FEET = 3.28084, METER_TO_YARD = 1.09361 — only in entity/unit_registry.py.
+All conversions via meter. Negative values rejected.
+
+## Output
+Format: `{value} {source_unit} = {result} {target_unit}`
+Round to 1 decimal place (README example: 2.5m → 8.2 feet, 2.7 yard).
+
+## Dual-Track TDD
+Red → Green → Refactor. Re-run all tests after refactor.
+- tests/entity/  — Track B: conversion ratios, cross-units, OCP extension
+- tests/control/ — input parsing & validation
+- tests/boundary/ — Track A: CLI integration & error messages
+
+Use pytest.approx for floats.
+
+## Test harness
+- Do NOT add __init__.py under tests/entity|control|boundary (shadows src packages)
+- Keep pyproject.toml addopts: --import-mode=importlib
+- Keep root conftest.py for src path
+- Run: python -m pip install -e ".[dev]" && python -m pytest
+
+## Code style
+- Minimal diff; match existing conventions
+- Type hints on public APIs
+- No duplicate ratio constants
+- Comments only for non-obvious logic
+
+## Git
+- Do not commit or push unless explicitly asked

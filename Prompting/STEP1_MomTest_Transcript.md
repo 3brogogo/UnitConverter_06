@@ -7,6 +7,7 @@
 | **일자** | 2026-06-05 |
 | **형식** | Mom Test 스타일 1:1 인터뷰 |
 | **내보내기** | Cursor Agent 대화 기록 export |
+| **위치** | `Prompting/` — Transcript 파일은 이 폴더에 저장 |
 
 > **Note:** 이전 STEP 1(모니터 구매·학습자 페르소나) transcript는 본 파일로 교체됨.
 
