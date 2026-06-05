@@ -1,3 +1,4 @@
+from entity.constants import ROW_MAJOR_AXES
 from entity.unit_registry import UnitRegistry
 
 
@@ -17,7 +18,10 @@ class Converter:
             raise UnknownUnitError(f"Unknown unit: {source_unit}")
 
         meter_value = unit.to_meter(value)
+        units_by_name = {registered.name: registered for registered in self._registry.all_units()}
+        ordered_names = [name for name in ROW_MAJOR_AXES if name in units_by_name]
+        ordered_names.extend(name for name in units_by_name if name not in ROW_MAJOR_AXES)
         return {
-            registered.name: registered.from_meter(meter_value)
-            for registered in self._registry.all_units()
+            name: units_by_name[name].from_meter(meter_value)
+            for name in ordered_names
         }
