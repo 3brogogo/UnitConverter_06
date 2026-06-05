@@ -116,11 +116,11 @@ Phase: red | Layer: entity | Track: Logic
 - [x] `/red-skeleton` 선행 조건 정리
 - [x] Report 03 + Transcript Export
 
-### 미완 (의도적)
+### 미완 (의도적) — v0.1 시점
 
-- [ ] `tests/entity/test_d_loc_01.py` 스켈레톤
-- [ ] G1 conftest 픽스처
-- [ ] RED fail 실행
+- [ ] `tests/entity/test_d_loc_01.py` 스켈레톤 → **v0.2에서 1/3 완료** ([`STEP4_RED_D_LOC_01_Skeleton_Transcript.md`](./STEP4_RED_D_LOC_01_Skeleton_Transcript.md))
+- [ ] G1 conftest 픽스처 → **완료** (`tests/conftest.py`)
+- [ ] RED fail 실행 → **D-LOC-01-02 1건 FAIL 확인**
 - [ ] GREEN 구현
 
 ### Mom Test / SC 연결
